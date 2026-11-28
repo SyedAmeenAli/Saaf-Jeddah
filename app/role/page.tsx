@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import { ROLE_META } from "@/lib/domain";
 import type { Role } from "@/lib/types";
 import { Photo } from "@/components/ui/Photo";
-import { SafaaLogo } from "@/components/shell/Brand";
+import { ApscoWordmark } from "@/components/shell/Brand";
 import { LangPill } from "@/components/features/AuthShell";
 import { cn } from "@/lib/utils";
 import { T } from "@/components/ui/T";
@@ -25,18 +25,18 @@ export default function RolePage() {
     router.push(next && next.startsWith("/") ? next : "/dashboard");
   };
   return (
-    <div className="relative min-h-dvh">
+    <div className="on-photo relative min-h-dvh">
       <Photo crop="plane" className="!fixed inset-0 -z-[1]" scrim="from-[#0d0818]/55 via-[#0d0818]/70 to-[#0d0818]/94" />
-      <header className="flex items-center justify-between p-5 md:p-8"><SafaaLogo /><LangPill /></header>
+      <header className="flex items-center justify-between p-5 md:p-8"><span className="flex items-center gap-3"><ApscoWordmark onDark /><span className="h-5 w-px bg-white/25" /><span className="text-sm font-medium tracking-[0.18em] text-white">SAFAA</span></span><LangPill /></header>
       <main className="mx-auto max-w-4xl px-5 pb-16 pt-6 text-center">
         <h1 className="text-3xl font-semibold">{lang === "ar" ? "اختر دورك" : "Select Your Role"}</h1>
-        <p className="mt-1 text-muted"><T>{"Demo mode. You can switch role at any time from the sidebar."}</T></p>
+        <p className="mt-1 text-white/75"><T>{"Demo mode. You can switch role at any time from the sidebar."}</T></p>
         <div role="radiogroup" aria-label="Role" className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(Object.keys(ROLE_META) as Role[]).map((r) => {
             const I = ICON[r], on = role === r;
             return (
               <button key={r} role="radio" aria-checked={on} onClick={() => setRole(r)}
-                className={cn("glass group relative flex flex-col overflow-hidden text-start transition-all", on ? "!bg-teal/10 ring-1 ring-teal/70" : "hover:-translate-y-0.5 hover:bg-white/10")} style={{ borderRadius: 18 }}>
+                className={cn("glass group relative flex flex-col overflow-hidden text-start transition-all", on ? "!bg-white ring-2 ring-[#f44350]" : "hover:-translate-y-0.5")} style={{ borderRadius: 18 }}>
                 <Photo crop={CROP[r]} className="h-24 w-full" scrim="from-[#0d0818]/10 to-[#0d0818]/85" bloom={false} />
                 {on && <span className="absolute end-3 top-3 flex size-6 items-center justify-center rounded-full bg-teal text-[#04121a]"><Check size={14} strokeWidth={3} /></span>}
                 <div className="-mt-6 flex flex-col gap-1.5 p-4 pt-0">

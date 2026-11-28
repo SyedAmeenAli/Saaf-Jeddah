@@ -318,10 +318,10 @@ html { scroll-padding-top: 6rem; scroll-padding-bottom: 9rem; }
 :root[data-theme="light"] .grad-text { background: none; color: var(--brand-purple); -webkit-text-fill-color: currentColor; }
 /* buttons: flat */
 :root[data-theme="light"] .cta, :root[data-theme="light"] .cta-blue {
-  background: var(--brand-purple); color: #fff; border: 1px solid var(--brand-purple); box-shadow: none; border-radius: 12px !important; filter: none;
+  background: var(--brand-red); color: #fff; border: 1px solid var(--brand-red); box-shadow: none; border-radius: 10px !important; filter: none;
 }
 :root[data-theme="light"] .cta::before { display: none; }
-:root[data-theme="light"] .cta:hover, :root[data-theme="light"] .cta-blue:hover { background: var(--brand-purple-dark); border-color: var(--brand-purple-dark); transform: none; filter: none; box-shadow: none; }
+:root[data-theme="light"] .cta:hover, :root[data-theme="light"] .cta-blue:hover { background: #d93443; border-color: #d93443; transform: none; filter: none; box-shadow: none; }
 :root[data-theme="light"] .cta:active { transform: scale(0.985); }
 :root[data-theme="light"] .btn-secondary {
   background: #fff; color: var(--brand-purple); border: 1px solid #d9cdea; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 12px !important;
@@ -336,9 +336,6 @@ html { scroll-padding-top: 6rem; scroll-padding-bottom: 9rem; }
 :root[data-theme="light"] .tbl td { border-top-color: var(--border-subtle); }
 :root[data-theme="light"] ::selection { background: rgba(75, 27, 135, 0.18); }
 :root[data-theme="light"] :focus-visible { outline-color: var(--brand-purple); }
-/* image-backed shells (landing, role picker, sign-in) become white corporate pages in light */
-:root[data-theme="light"] .photo-shell { background: linear-gradient(180deg, #fff, var(--surface-secondary)) !important; }
-:root[data-theme="light"] .photo-shell > img, :root[data-theme="light"] .photo-scrim, :root[data-theme="light"] .photo-bloom { display: none; }
 :root[data-theme="light"] .nav-pill { background: var(--brand-purple-light) !important; border: 0 !important; box-shadow: none !important; }
 :root[data-theme="light"] .nav-on { color: var(--brand-purple) !important; font-weight: 600; }
 :root[data-theme="light"] .nav-on svg { color: var(--brand-purple) !important; }
@@ -349,3 +346,13 @@ html { scroll-padding-top: 6rem; scroll-padding-bottom: 9rem; }
 :root[data-theme="light"] .backdrop-blur-sm, :root[data-theme="light"] .backdrop-blur-xl { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-theme="light"] .chip-on { background: var(--brand-purple-light) !important; color: var(--brand-purple) !important; border-color: var(--brand-purple) !important; box-shadow: none !important; font-weight: 600; }
 :root[data-theme="light"] .shadow-lg, :root[data-theme="light"] .shadow-xl, :root[data-theme="light"] .shadow-2xl { box-shadow: var(--shadow-card); }
+
+/* ---- typography: calmer, less "template" */
+:root[data-theme="light"] h1, :root[data-theme="light"] h2, :root[data-theme="light"] .font-display { font-weight: 500 !important; letter-spacing: -0.012em; }
+:root[data-theme="light"] h3 { font-weight: 600; }
+.eyebrow { text-transform: none; letter-spacing: 0.01em; font-size: 12.5px; font-weight: 500; color: var(--teal); }
+:root[data-theme="light"] .tbl th { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; }
+/* text that sits on a photograph stays white in the light theme */
+:root[data-theme="light"] .on-photo .text-white, :root[data-theme="light"] .on-photo h1, :root[data-theme="light"] .on-photo h2 { color: #fff; }
+:root[data-theme="light"] .on-photo .glass h1, :root[data-theme="light"] .on-photo .glass h2, :root[data-theme="light"] .on-photo .glass .text-white { color: var(--fg); }
+/* v3 */

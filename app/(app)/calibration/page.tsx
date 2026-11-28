@@ -10,6 +10,7 @@ import { cn, fmtDate, fmtDT } from "@/lib/utils";
 import { Button, Chip, Empty, Field, Modal, PageHeader, SearchField, StatusBadge, inputCls } from "@/components/ui/Glass";
 import { ExpandCard, ExpandGroup } from "@/components/ui/Expand";
 import { SignBlock } from "@/components/features/Sign";
+import { StatStrip } from "@/components/features/qc/StatStrip";
 import { CalBadge, LockNote, Src, Warn } from "@/components/features/qc/bits";
 
 const stamp = () => Date.now();
@@ -122,13 +123,12 @@ export default function CalibrationPage() {
   const nType = instType(nt); const canAdd = can("admin") || can("verify");
 
   if (!ready) return <div className="skeleton h-96" />;
-  const kpi: [string, number][] = [[t("Devices"), base.length], [t("Current"), c("current")], [t("Due soon"), c("soon")], [t("Overdue"), c("overdue")], [t("Awaiting certificate"), c("awaiting_cert")], [t("Verification needed"), c("verification")]];
 
   return (
     <ExpandGroup>
       <PageHeader visible eyebrow={`${SRC_JIG.doc} ISSUE ${SRC_JIG.issue} · APPENDIX A17`} title={t("Calibration & Verification")} sub="Monitoring and measurement devices, their required frequency, certificates and next due dates."
         actions={canAdd ? <Button variant="primary" onClick={() => setOpen(true)}><Plus size={16} /> {t("Add instrument")}</Button> : undefined} />
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{kpi.map(([l, n]) => <div key={l} className="glass px-4 py-3"><p className={cn("font-display text-2xl font-semibold leading-7", l === t("Overdue") && n > 0 && "text-fail-fg")}>{n}</p><p className="text-xs text-muted">{l}</p></div>)}</div>
+      <StatStrip items={[{ label: t("Total Instruments"), value: base.length }, { label: t("Current"), value: c("current"), tone: "pass" }, { label: t("Due soon"), value: c("soon"), tone: c("soon") ? "warn" : undefined }, { label: t("Overdue"), value: c("overdue"), tone: c("overdue") ? "fail" : undefined }, { label: t("Awaiting certificate"), value: c("awaiting_cert") }]} />
       <div className="glass mb-4 space-y-3 p-3 md:p-4">
         <div className="grid gap-2 sm:grid-cols-[1fr_12rem_16rem]">
           <SearchField value={q} onChange={setQ} placeholder="BM-01-001, serial, manufacturer…" />

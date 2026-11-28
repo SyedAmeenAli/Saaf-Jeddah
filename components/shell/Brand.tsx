@@ -40,12 +40,12 @@ export function SafaaMark({ size = 36 }: { size?: number }) {
 }
 
 /** Official APSCO logo (public/apsco-logo-en.svg). Geometry untouched; the dark-theme file only swaps the purple ink for near-white. */
-export function ApscoWordmark({ className = "h-9", ink = false }: { className?: string; ink?: boolean }) {
+export function ApscoWordmark({ className = "h-9", ink = false, onDark = false }: { className?: string; ink?: boolean; onDark?: boolean }) {
   return (
     <span className={`inline-flex shrink-0 items-center ${className}`} role="img" aria-label="APSCO">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/apsco-logo-en.svg" alt="" className={`h-full w-auto ${ink ? "" : "theme-light-only"}`} />
-      {!ink && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/apsco-logo-en-reversed.svg" alt="" className="theme-dark-only h-full w-auto" />}
+      {onDark ? <img src="/apsco-logo-en-reversed.svg" alt="" className="h-full w-auto" /> : <img src="/apsco-logo-en.svg" alt="" className={`h-full w-auto ${ink ? "" : "theme-light-only"}`} />}
+      {!ink && !onDark && /* eslint-disable-next-line @next/next/no-img-element */ <img src="/apsco-logo-en-reversed.svg" alt="" className="theme-dark-only h-full w-auto" />}
     </span>
   );
 }

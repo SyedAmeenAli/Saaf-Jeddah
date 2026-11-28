@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, MapPinned, Truck, Grid3x3, ScanLine, ClipboardCheck, OctagonAlert, FileBarChart, ScrollText, Settings2, GraduationCap, Smartphone,
-  FlaskConical, Microscope, ClipboardList, CalendarCheck, Ruler, Cog, Users, SlidersHorizontal, Inbox, ShieldAlert, Activity, LineChart, Gauge, UserCog, Tags, KeyRound, Boxes, BriefcaseBusiness, History, Wrench,
+  FlaskConical, Microscope, ClipboardList, CalendarCheck, Ruler, Cog, ShieldCheck, Users, SlidersHorizontal, Inbox, ShieldAlert, Activity, LineChart, Gauge, UserCog, Tags, KeyRound, Boxes, BriefcaseBusiness, History, Wrench,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/types";
@@ -16,6 +16,7 @@ export const ROLE_NAV: Record<Role, NavItem[]> = {
     n("Field", "/dashboard", "Today", LayoutDashboard, "Your shift, tasks and equipment on hold"),
     n("Field", "/fleet", "Fleet", Truck, "Refuellers and hydrant dispensers"),
     n("Field", "/scan", "Scan", ScanLine, "Identify a sampling point and record the check"),
+    n("Field", "/quality", "Quality Management", ShieldCheck, "Sampling, routine QC and calibration in one place"),
     n("Field", "/sampling-log", "Fuel Sampling Log", ClipboardList, "AA-Q02 daily log: record and review sampling"),
     n("Field", "/routine-qc", "Routine QC", CalendarCheck, "JIG routine checks due on your equipment"),
     n("Field", "/records", "My Records", FlaskConical, "Samples you have submitted and their status"),
@@ -32,6 +33,7 @@ export const ROLE_NAV: Record<Role, NavItem[]> = {
     n("Monitor", "/activity", "Sampling Activity", Activity, "Location-wise sampling and overdue checks"),
     n("Monitor", "/microbial", "Microbial Monitoring", Microscope, "Scheduled microbial tests and lab results"),
     n("Monitor", "/records", "All Inspections", FlaskConical, "Every sampling record"),
+    n("Monitor", "/quality", "Quality Management", ShieldCheck, "Sampling, routine QC and calibration in one place"),
     n("Monitor", "/sampling-log", "Fuel Sampling Log", ClipboardList, "AA-Q02 daily log, review and PDF export"),
     n("Monitor", "/routine-qc", "Routine QC", CalendarCheck, "JIG A18 routine tests and variances"),
     n("Monitor", "/calibration", "Calibration", Ruler, "JIG A17 calibration and verification register"),
@@ -47,6 +49,7 @@ export const ROLE_NAV: Record<Role, NavItem[]> = {
     n("Intelligence", "/analytics", "Quality Analytics", LineChart, "Trends, repeat failures and occasions"),
     n("Intelligence", "/microbial", "Microbial Monitoring", Microscope, "Microbial programme status (read-only)"),
     n("Intelligence", "/employees", "Employee Performance", BriefcaseBusiness, "Sampling activity and qualification"),
+    n("Intelligence", "/quality", "Quality Management", ShieldCheck, "Sampling, routine QC and calibration in one place"),
     n("Intelligence", "/sampling-log", "Fuel Sampling Log", ClipboardList, "AA-Q02 daily log (read-only)"),
     n("Intelligence", "/routine-qc", "Routine QC", CalendarCheck, "Routine tests, variances and annotations"),
     n("Intelligence", "/calibration", "Calibration", Ruler, "Calibration status (read-only)"),
@@ -62,6 +65,7 @@ export const ROLE_NAV: Record<Role, NavItem[]> = {
     n("Registry", "/points", "Sampling Points & Tags", Tags, "NFC and barcode tag assignment"),
     n("Registry", "/matrix", "Sampling Matrix", Grid3x3, "Approved occasions and sampling points"),
     n("Registry", "/qc-config", "QC Configuration", Cog, "Source frequencies and equipment applicability"),
+    n("Registry", "/quality", "Quality Management", ShieldCheck, "Sampling, routine QC and calibration in one place"),
     n("Registry", "/sampling-log", "Fuel Sampling Log", ClipboardList, "AA-Q02 daily log (read-only)"),
     n("Registry", "/routine-qc", "Routine QC", CalendarCheck, "JIG A18 schedule (read-only)"),
     n("Registry", "/calibration", "Calibration", Ruler, "JIG A17 instrument register"),

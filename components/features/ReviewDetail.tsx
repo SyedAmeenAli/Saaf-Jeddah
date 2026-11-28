@@ -20,7 +20,7 @@ export function ReviewDetail({ check }: { check: Check }) {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="glass flex flex-wrap items-center gap-4 p-4">
-        <VehicleArt type={live.vehicleId.startsWith("DSP") ? "dispenser" : "refueller"} compact className="size-16 shrink-0 rounded-xl border border-hair" />
+        <VehicleArt type={live.vehicleId.startsWith("DSP") ? "dispenser" : "refueller"} compact className="h-16 w-[5.25rem] shrink-0 rounded-xl border border-hair" />
         <div className="min-w-0 flex-1">
           <p className="font-mono text-xs text-muted">{live.sampleId}</p>
           <h2 className="font-display text-xl font-semibold">{live.vehicleId} · {POINTS[live.point].label}</h2>

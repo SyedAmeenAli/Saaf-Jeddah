@@ -93,7 +93,7 @@ export default function FleetPage() {
                   </div>
                 ) : (
                   <div className="flex items-center gap-3 px-3 py-2.5">
-                    <SharedHero id={v.id} className="size-14 shrink-0 rounded-xl"><VehicleArt compact type={v.type} className="size-14" /></SharedHero>
+                    <SharedHero id={v.id} className="h-14 w-[4.75rem] shrink-0 rounded-xl border border-hair sm:w-24"><VehicleArt compact type={v.type} className="h-14 w-full" /></SharedHero>
                     <span className="w-16 shrink-0 font-mono text-sm font-semibold">{v.id}</span>
                     <span className="min-w-0 flex-1 truncate text-sm text-muted">{v.type === "refueller" ? t("Refueller") : t("Hydrant dispenser")} · {v.locationId}</span>
                     <span className="hidden text-xs text-muted sm:block">{last ? ago(last.ts) : "–"}</span>

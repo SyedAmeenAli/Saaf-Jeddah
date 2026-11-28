@@ -17,11 +17,11 @@ export default function Splash() {
     [BarChart3, "Reports &", "traceability"],
   ] as const;
   return (
-    <div className="relative flex min-h-dvh flex-col">
+    <div className="on-photo relative flex min-h-dvh flex-col">
       <Photo crop="full" className="!fixed inset-0 -z-[1]" scrim="from-[#0d0818]/40 via-[#0d0818]/35 to-[#0d0818]/90" />
       <div className="photo-scrim pointer-events-none fixed inset-0 -z-[1] bg-gradient-to-r from-[#0d0818]/85 via-[#0d0818]/35 to-transparent" />
       <header className="flex items-center justify-between p-5 md:p-8">
-        <div className="flex items-center gap-3"><ApscoWordmark /><span className="h-5 w-px bg-white/25" /><span className="flex items-center gap-1 text-sm text-white/80"><MapPin size={14} /> <T>{"Jeddah, KSA"}</T></span></div>
+        <div className="flex items-center gap-3"><ApscoWordmark onDark /><span className="h-5 w-px bg-white/25" /><span className="flex items-center gap-1 text-sm text-white/80"><MapPin size={14} /> <T>{"Jeddah, KSA"}</T></span></div>
         <LangPill />
       </header>
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-16 md:px-10">
@@ -30,7 +30,7 @@ export default function Splash() {
             <span className="shrink-0"><SafaaMark size={64} /></span>
             <div>
               <div className="text-lg text-white/90" dir="rtl" lang="ar">صفاء</div>
-              <div className="text-6xl font-semibold leading-none tracking-tight md:text-7xl">SAFAA</div>
+              <div className="text-6xl font-medium leading-none tracking-tight text-white md:text-7xl">SAFAA</div>
             </div>
           </div>
           <h1 className="mt-6 text-2xl font-medium text-white md:text-3xl">{lang === "ar" ? "ضمان جودة وقود الطيران" : "Aviation Fuel Quality Assurance"}</h1>

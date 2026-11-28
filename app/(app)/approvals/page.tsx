@@ -49,7 +49,7 @@ function QueueRow({ c }: { c: C }) {
       </div>
       {/* mobile / tablet: compact review card */}
       <div className="flex items-start gap-3 p-3.5 lg:hidden">
-        <VehicleArt type={c.vehicleId.startsWith("DSP") ? "dispenser" : "refueller"} compact className={cn("size-12 shrink-0 rounded-xl border border-hair", failed && "!border-fail")} />
+        <VehicleArt type={c.vehicleId.startsWith("DSP") ? "dispenser" : "refueller"} compact className={cn("h-12 w-[3.75rem] shrink-0 rounded-lg border border-hair", failed && "!border-fail")} />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-mono text-sm font-semibold">{c.vehicleId}</span>

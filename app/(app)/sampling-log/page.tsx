@@ -10,6 +10,7 @@ import { GROUPS, GROUP_ORDER, OCC_ORDER, SRC_AAQ02, type GroupId, type OccCode }
 import { cn, fmtDT, startOfDay, DAY } from "@/lib/utils";
 import { Button, Chip, Empty, PageHeader, SearchField, inputCls } from "@/components/ui/Glass";
 import { ExpandCard, ExpandGroup } from "@/components/ui/Expand";
+import { StatStrip } from "@/components/features/qc/StatStrip";
 import { EquipBadge2, ResultBadge2, ResultMark, ReviewBadge, Src } from "@/components/features/qc/bits";
 import { LogDetail, occLabel } from "@/components/features/qc/LogDetail";
 import { buildLogPdf, downloadBlob } from "@/lib/logPdf";
@@ -56,18 +57,15 @@ export default function SamplingLogPage() {
   };
 
   if (!ready) return <div className="skeleton h-96" />;
-  const kpi = [[t("Entries"), rows.length], [t("Completed samples"), rows.length - failed], [t("Failed"), failed], [t("Missing entries"), single ? missing.length : "–"], [t("Pending supervisor review"), pending]] as const;
 
   return (
     <ExpandGroup>
-      <PageHeader visible eyebrow={`${SRC_AAQ02.doc} · ISSUE ${SRC_AAQ02.issue}`} title={t("Fuel Sampling Log")} sub="Digital daily record of refuelling-vehicle fuel sampling, mapped to the supplied AA-Q02 form."
+      <PageHeader visible eyebrow={`${SRC_AAQ02.doc} · ISSUE ${SRC_AAQ02.issue}`} title={t("Fuel Sampling Log")} sub="Daily refuelling vehicle fuel quality records."
         actions={<>
           <Button onClick={exportPdf} disabled={!rows.length}><FileText size={16} /> {t("Export PDF")}</Button>
-          {(can("sample") || can("verify")) && <Link href="/sampling-log/new"><Button variant="primary"><Plus size={16} /> {t("New entry")}</Button></Link>}
+          {(can("sample") || can("verify")) && <Link href="/sampling-log/new"><Button variant="primary"><Plus size={16} /> {t("New Sampling Entry")}</Button></Link>}
         </>} />
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
-        {kpi.map(([l, n]) => <div key={l} className="glass px-4 py-3"><p className="font-display text-2xl font-semibold leading-7">{n}</p><p className="text-xs text-muted">{l}</p></div>)}
-      </div>
+      <StatStrip items={[{ label: t("Records"), value: rows.length }, { label: t("Completed"), value: rows.length - failed, tone: "pass" }, { label: t("Failed"), value: failed, tone: failed ? "fail" : undefined }, { label: t("Missing entries"), value: single ? missing.length : "–", tone: single && missing.length ? "warn" : undefined }, { label: t("Pending supervisor review"), value: pending }]} />
 
       <div className="glass mb-4 space-y-3 p-3 md:p-4">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">

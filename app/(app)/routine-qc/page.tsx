@@ -10,6 +10,7 @@ import { QC_ITEMS, SRC_JIG, TAB_LABEL, TAB_ORDER, type Tab } from "@/lib/jig";
 import { cn, fmtDate, startOfDay } from "@/lib/utils";
 import { Chip, Empty, PageHeader, SearchField, Button, inputCls } from "@/components/ui/Glass";
 import { ExpandCard, ExpandGroup } from "@/components/ui/Expand";
+import { StatStrip } from "@/components/features/qc/StatStrip";
 import { DueBadge, Src, Warn } from "@/components/features/qc/bits";
 import { TaskDetail, freqText } from "@/components/features/qc/TaskDetail";
 
@@ -42,15 +43,12 @@ export default function RoutineQcPage() {
   const respFor = (x: QcTask) => { if (x.lastRec) return empName(employees, x.lastRec.employeeId, lang); const ops = employees.filter((e) => e.role === "operator" && e.locationId === x.locationId); if (!ops.length) return "–"; let h = 0; for (const c of x.key) h = (h + c.charCodeAt(0) * 7) % 997; return empName(employees, ops[h % ops.length].id, lang); };
 
   if (!ready) return <div className="skeleton h-96" />;
-  const kpi: [string, number][] = [[t("Due today"), count("due")], [t("Upcoming"), count("soon")], [t("Overdue"), count("overdue")], [t("Completed this month"), doneMonth], [t("Variances"), variances], [t("Awaiting review"), awaitingReview]];
 
   return (
     <ExpandGroup>
-      <PageHeader visible eyebrow={`${SRC_JIG.doc} ISSUE ${SRC_JIG.issue} · APPENDIX A18`} title={t("Maintenance & Quality Control")} sub="Routine test and inspection schedule for fuelling vehicles, with official due dates from the JIG frequencies."
+      <PageHeader visible eyebrow={`${SRC_JIG.doc} ISSUE ${SRC_JIG.issue} · APPENDIX A18`} title={t("Maintenance & Quality Control")} sub="Scheduled vehicle inspection and equipment assurance."
         actions={role === "admin" ? <Link href="/qc-config"><Button>{t("QC Configuration")}</Button></Link> : undefined} />
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {kpi.map(([l, n]) => <div key={l} className="glass px-4 py-3"><p className={cn("font-display text-2xl font-semibold leading-7", l === t("Overdue") && n > 0 && "text-fail-fg")}>{n}</p><p className="text-xs text-muted">{l}</p></div>)}
-      </div>
+      <StatStrip items={[{ label: t("Due Today"), value: count("due"), tone: count("due") ? "warn" : undefined }, { label: t("Upcoming"), value: count("soon") }, { label: t("Overdue"), value: count("overdue"), tone: count("overdue") ? "fail" : undefined }, { label: t("Completed"), value: doneMonth, tone: "pass" }, { label: t("Variances"), value: variances }]} />
       {inactive.length > 0 && <div className="mb-4"><Warn tone="warn"><b>{t("Awaiting APSCO QC confirmation")}:</b> {inactive.map((i) => t(i.name)).join(", ")}. {t(inactive[0].confirm ?? "")} {t("These schedules stay inactive until confirmed in QC Configuration.")}</Warn></div>}
 
       <div className="glass mb-4 space-y-3 p-3 md:p-4">
