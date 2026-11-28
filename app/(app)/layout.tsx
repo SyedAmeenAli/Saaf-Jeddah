@@ -12,9 +12,11 @@ import { CommandPalette } from "@/components/shell/CommandPalette";
 import { Loader } from "@/components/illustrations/Vehicles";
 import { ROLE_NAV, SHARED_ROUTES } from "@/components/shell/nav";
 import { spring } from "@/lib/motion";
+import { useQcBoot } from "@/lib/qc";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const ready = useStore((s) => s.ready);
+  useQcBoot(); // keeps the QC log and the equipment-hold workflow in sync on every page
   const loggedIn = useStore((s) => s.loggedIn);
   const collapsed = useStore((s) => s.sidebarCollapsed);
   const router = useRouter();

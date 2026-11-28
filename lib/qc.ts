@@ -11,7 +11,7 @@ import {
   CapTag, GroupId, GROUPS, GROUP_ORDER, INSTRUMENT_TYPES, OCC, OccCode, QC_ITEMS, QcItem, Res, Rule, SRC_REV_LABEL, SETTLE_MIN_DEFAULT,
   addMonths, defaultCaps, dueState, groupsAvailable, instType, nextDueTs, occasionFor, ruleId, variationEnd, type DueState,
 } from "./jig";
-import type { Vehicle } from "./types";
+import type { Hold, PointId, Vehicle } from "./types";
 
 /* ============================================================ types */
 export interface GroupRec { qty: number | null; vac: Res; cwd: Res }
@@ -25,6 +25,8 @@ export interface LogEntry {
   fuelTank: string; adr: string; remarks: string; evidence: string[];
   employeeId: string; sign: { at: number; method: string };
   settle?: { startedAt: number; minutes: number; confirmedAt?: number; simulated?: boolean };
+  /** Set when the linked /holds record received a passing re-sample recorded through the older Scan flow. */
+  holdResampled?: boolean;
   linkedTo?: string; resampleOf?: string; sourceRev: string;
   review: { status: ReviewStatus; by?: string; at?: number; remarks?: string; countersigned?: boolean };
   release?: { by: string; at: number; note: string };
@@ -59,7 +61,7 @@ export const failedGroups = (e: LogEntry) => GROUP_ORDER.filter((g) => e.groups[
 export function equipmentStatus(e: LogEntry, all: LogEntry[]): "operational" | "hold" | "release_pending" | "released" {
   if (entryResult(e) !== "fail") return "operational";
   if (e.release) return "released";
-  const re = all.some((x) => x.resampleOf === e.id && entryResult(x) === "pass");
+  const re = !!e.holdResampled || all.some((x) => x.resampleOf === e.id && entryResult(x) === "pass");
   return re ? "release_pending" : "hold";
 }
 export const settleEnd = (e: LogEntry) => (e.settle ? e.settle.startedAt + e.settle.minutes * 60_000 : 0);
@@ -84,6 +86,33 @@ export function useAssetIndex() {
     vehicles.forEach((v) => { idx[v.id] = c[v.type]++; });
     return idx;
   }, [vehicles]);
+}
+
+/* ============================================================ bridge to the equipment-hold workflow (/holds) */
+const holdPoint = (g: GroupId): PointId => (g === "filter_sump" ? "filter_sump" : g === "filter_outlet" ? "filter_outlet" : "tank_sump");
+const hasEvt = (h: Hold, ref: string) => h.events.some((x) => x.checkId === ref);
+/** Mirror a failed AA-Q02 entry into a real equipment hold, or advance the hold when a passing linked re-sample is recorded. Idempotent. */
+function bridgeToHolds(e: LogEntry) {
+  const ms = useStore.getState(); const holds = [...ms.holds];
+  if (holds.some((h) => hasEvt(h, e.ref))) return;
+  if (entryResult(e) === "fail") {
+    const gs = failedGroups(e); const ev = { type: "fail" as const, ts: e.ts, checkId: e.ref, actor: e.employeeId, note: `AA-Q02 ${e.occasion}${e.phase ? "-" + e.phase : ""}: ${gs.map((g) => GROUPS[g].label).join(", ")} failed${e.remarks ? ". " + e.remarks : ""}` };
+    const i = holds.findIndex((h) => h.vehicleId === e.vehicleId && h.state !== "released");
+    if (i >= 0) holds[i] = { ...holds[i], state: "hold", events: [...holds[i].events, ev] };
+    else holds.unshift({ id: `HOLD-${e.vehicleId}-${uid()}`, vehicleId: e.vehicleId, locationId: e.locationId, point: holdPoint(gs[0] ?? "filter_sump"), reason: ev.note, state: "hold", openedTs: e.ts, events: [ev] });
+  } else if (e.resampleOf) {
+    const i = holds.findIndex((h) => h.state === "hold" && hasEvt(h, e.resampleOf!));
+    if (i < 0) return;
+    holds[i] = { ...holds[i], state: "resampled", events: [...holds[i].events, { type: "resample" as const, ts: e.ts, checkId: e.ref, actor: e.employeeId, note: "AA-Q02 re-sample passed, awaiting authorised release" }] };
+    useStore.setState((st) => ({ notices: [{ id: uid(), ts: e.ts, kind: "info" as const, text: `${e.vehicleId} re-sample passed: awaiting authorised release`, read: false }, ...st.notices] }));
+  } else return;
+  useStore.setState({ holds });
+}
+/** Lift the linked hold when a log entry is released through the register. */
+function releaseHoldFor(e: LogEntry, actor: string, note: string) {
+  const holds = useStore.getState().holds; const h = holds.find((x) => x.state === "resampled" && hasEvt(x, e.ref));
+  if (!h) return;
+  useStore.setState({ holds: holds.map((x) => (x.id === h.id ? { ...x, state: "released" as const, events: [...x.events, { type: "release" as const, ts: Date.now(), actor, note }] } : x)) });
 }
 
 /* ============================================================ store */
@@ -166,7 +195,7 @@ function seed(): Pick<QcState, "caps" | "logs" | "instruments" | "qcRecs"> {
   }
   const find = (id: string) => vehicles.find((v) => v.id === id);
   // a failed morning sample today (stays failed; re-sample is a new linked record)
-  const fv = find("REF-009") ?? vehicles[0];
+  const fv = vehicles.find((v) => v.type === "refueller" && !ms.holds.some((h) => h.vehicleId === v.id && h.state !== "released")) ?? vehicles[0];
   const ix = logs.findIndex((l) => l.vehicleId === fv.id && l.ts >= startOfDay(now));
   const failed = mk(fv, "M", tdy(0.55), { fail: "filter_outlet", failWhat: "vac" });
   if (ix >= 0) logs.splice(ix, 1);
@@ -236,6 +265,19 @@ export const useQc = create<QcState>((set, get) => ({
       const raw = localStorage.getItem(KEY);
       if (raw) { const s = JSON.parse(raw) as { day: string; data: Partial<QcState> }; if (s.day === ymd(Date.now())) set(s.data); }
     } catch {}
+    get().logs.filter((l) => entryResult(l) === "fail" && !l.release).forEach(bridgeToHolds);
+    // /holds -> log: a re-sample or release recorded in the older flow updates the linked log entries
+    useStore.subscribe((st, prev) => {
+      if (st.holds === prev.holds) return;
+      for (const h of st.holds) {
+        const ph = prev.holds.find((x) => x.id === h.id); if (!ph || ph.state === h.state) continue;
+        const refs = h.events.filter((x) => x.checkId?.startsWith("AAQ02-")).map((x) => x.checkId!);
+        const last = h.events[h.events.length - 1];
+        if (!refs.length) continue;
+        if (h.state === "released") set((q) => ({ logs: q.logs.map((l) => (refs.includes(l.id) && !l.release ? { ...l, release: { by: last.actor, at: last.ts, note: last.note }, history: [...l.history, { ts: last.ts, actor: last.actor, action: "Authorised release recorded", note: last.note }] } : l)) }));
+        else if (h.state === "resampled") set((q) => ({ logs: q.logs.map((l) => (refs.includes(l.id) && !l.holdResampled ? { ...l, holdResampled: true } : l)) }));
+      }
+    });
     let timer: ReturnType<typeof setTimeout> | undefined;
     useQc.subscribe((st) => {
       clearTimeout(timer);
@@ -272,6 +314,7 @@ export const useQc = create<QcState>((set, get) => ({
       review: { status: "awaiting" }, history: [{ ts, actor: i.employeeId, action: i.resampleOf ? `Submitted (re-sample of ${i.resampleOf})` : "Submitted" }],
     };
     set({ logs: [entry, ...s.logs] });
+    bridgeToHolds(entry);
     audit("submission", ref, `AA-Q02 ${i.occasion}${i.phase ? "-" + i.phase : ""} ${v.id}: ${entryResult(entry) === "fail" ? "FAILED" : "pass"}`);
     if (entryResult(entry) === "fail") {
       useStore.setState((st) => ({ notices: [{ id: uid(), ts, kind: "fail" as const, text: `HOLD: ${v.id} ${i.occasion} sample failed (${failedGroups(entry).map((g) => GROUPS[g].label).join(", ")}). Do not fuel.`, read: false }, ...st.notices] }));
@@ -306,6 +349,7 @@ export const useQc = create<QcState>((set, get) => ({
     if (note.trim().length < 3) { toast("fail", "Record the release decision"); return false; }
     const who = currentUserId(ms.role); const now = Date.now();
     set({ logs: s.logs.map((l) => (l.id === id ? { ...l, release: { by: who, at: now, note }, history: [...l.history, { ts: now, actor: who, action: "Authorised release recorded", note }] } : l)) });
+    releaseHoldFor(e, who, `Authorised release: ${note}`);
     audit("release", e.id, `Authorised release of ${e.vehicleId}`); toast("pass", `${e.vehicleId} released by authorised decision`); return true;
   },
 
