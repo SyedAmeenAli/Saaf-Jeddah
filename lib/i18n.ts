@@ -1,5 +1,6 @@
 /** Simple i18n: dictionary keyed by the English string. Missing keys fall back to English. */
 import { AR_EXTRA } from "./i18n-extra";
+import { AR_QC } from "./i18n-qc";
 export type Lang = "en" | "ar";
 
 export const AR: Record<string, string> = {
@@ -201,6 +202,7 @@ export const AR: Record<string, string> = {
   Filters: "عوامل التصفية",
 };
 for (const k of Object.keys(AR_EXTRA)) if (!(k in AR)) AR[k] = AR_EXTRA[k];
+for (const k of Object.keys(AR_QC)) if (!(k in AR)) AR[k] = AR_QC[k];
 
 
 export function translate(lang: Lang, s: string): string {

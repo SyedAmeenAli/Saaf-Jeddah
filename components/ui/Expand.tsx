@@ -97,8 +97,13 @@ export function ExpandCard({ id, title, card, detail, className, headerRight }: 
   // If this card's source disappears while it is open (e.g. a hold was released), clear the stale ?open= param.
   useEffect(() => {
     if (!isOpen) return;
+    const node = cardRef.current;
     return () => {
-      if (window.location.pathname === pathname && new URLSearchParams(window.location.search).get("open") === id) { pushed = false; window.history.replaceState(null, "", pathname); }
+      // Strict Mode re-runs effects without removing the card, so only clear when the card is really gone.
+      setTimeout(() => {
+        if (node?.isConnected) return;
+        if (window.location.pathname === pathname && new URLSearchParams(window.location.search).get("open") === id) { pushed = false; window.history.replaceState(null, "", pathname); }
+      }, 0);
     };
   }, [isOpen, id, pathname]);
 

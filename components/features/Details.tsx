@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Lock, OctagonAlert, Nfc, Play, QrCode, Radio } from "lucide-react";
+import { CalendarCheck, ClipboardList, FileText, Lock, OctagonAlert, Nfc, Play, QrCode, Radio } from "lucide-react";
 import type { Check, Location, OccasionId, PointId, Vehicle } from "@/lib/types";
 import { OccasionFilter, SamplingPointList, VehicleDiagram, useNodeStatus } from "./VehicleDiagram";
 import { InspectionSheet } from "./Inspection";
@@ -128,6 +128,11 @@ export function VehicleDetail({ vehicle }: { vehicle: Vehicle }) {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          {canSample && <Link href={`/sampling-log/new?v=${vehicle.id}`}><Button size="sm" variant="primary"><ClipboardList size={15} /> {t("Daily log entry (AA-Q02)")}</Button></Link>}
+          <Link href="/sampling-log"><Button size="sm"><FileText size={15} /> {t("Fuel Sampling Log")}</Button></Link>
+          <Link href="/routine-qc"><Button size="sm"><CalendarCheck size={15} /> {t("Routine QC")}</Button></Link>
+        </div>
         <div className="glass space-y-3 p-2 sm:p-3 md:p-4" style={{ borderRadius: 20 }}>
           <div className="flex items-center justify-between gap-3 px-1">
             <h3 className="font-display text-lg font-semibold">{t("Sampling points")}</h3>
