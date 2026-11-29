@@ -7,6 +7,7 @@ import { CalendarCheck, ClipboardList, FileText, Lock, OctagonAlert, Nfc, Play, 
 import type { Check, Location, OccasionId, PointId, Vehicle } from "@/lib/types";
 import { OccasionFilter, SamplingPointList, VehicleDiagram, useNodeStatus } from "./VehicleDiagram";
 import { InspectionSheet } from "./Inspection";
+import { LocationMap } from "./LocationMap";
 import { useStore, empName } from "@/lib/store";
 import { useApplicable, useCan, useT } from "@/lib/hooks";
 import { OCCASIONS, OCCASION_ORDER, POINTS, pointsForVehicle } from "@/lib/domain";
@@ -212,6 +213,7 @@ export function LocationDetail({ location }: { location: Location }) {
   const list = vehicles.filter((v) => v.locationId === location.id);
   return (
     <div className="space-y-5">
+      <LocationMap className="h-56 md:h-72" zoom={14} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[[t("Fleet size"), st.fleet], [t("Completion today"), `${Math.round(st.pct * 100)}%`], [t("Open failures"), st.open], [t("Overdue"), due.filter((d) => d.locationId === location.id && d.state === "overdue").length]].map(([l, v]) => (
           <GlassCard key={l as string} className="p-4" sheen={false}><p className="text-xs text-muted">{l}</p><p className="font-display text-3xl font-semibold">{v}</p></GlassCard>

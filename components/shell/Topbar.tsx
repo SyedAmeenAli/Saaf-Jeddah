@@ -13,6 +13,7 @@ import { SafaaLogo } from "./Brand";
 import { spring } from "@/lib/motion";
 import { ago, cn } from "@/lib/utils";
 import { Portal } from "@/components/ui/Glass";
+import { LocationPicker } from "@/components/features/LocationMap";
 
 function Title() {
   const pathname = usePathname();
@@ -52,21 +53,13 @@ export function Topbar() {
       <div className="hidden min-w-0 flex-1 lg:block"><Suspense fallback={null}><Title /></Suspense></div>
       <div className="flex-1 lg:hidden" />
 
-      <button onClick={() => setPalette(true)} className="flex h-10 items-center gap-2 rounded-xl bg-white/5 px-3 text-sm text-muted transition-colors hover:text-fg xl:w-52" aria-label={t("Search")}>
+      <button onClick={() => setPalette(true)} className="flex h-10 items-center gap-2 rounded-xl border border-hair bg-white px-3 text-sm text-muted transition-colors hover:text-fg xl:w-60" aria-label={t("Search")}>
         <Search size={16} strokeWidth={1.5} />
         <span className="hidden flex-1 text-start xl:block">{t("Search")}…</span>
         <kbd className="hidden rounded border border-hair-strong px-1.5 text-[11px] xl:block">⌘K</kbd>
       </button>
 
-      <label className="hidden h-10 items-center gap-2 rounded-xl bg-white/5 px-3 text-sm md:flex">
-        <MapPin size={15} strokeWidth={1.5} className="text-teal" />
-        <span className="sr-only">{t("Location")}</span>
-        <select value={active} onChange={(e) => setActive(e.target.value)} className="max-w-40 cursor-pointer appearance-none bg-transparent pe-1 text-sm focus:outline-none">
-          <option value="all" className="text-black">{t("All")} {t("Locations")}</option>
-          {locations.map((l) => <option key={l.id} value={l.id} className="text-black">{lang === "ar" ? l.nameAr : l.name}</option>)}
-        </select>
-        <ChevronDown size={14} className="text-faint" />
-      </label>
+      <LocationPicker />
       <div className="hidden h-10 items-center gap-2 rounded-xl bg-white/5 px-3 text-sm text-muted 2xl:flex"><CalendarDays size={15} strokeWidth={1.5} />{today}</div>
 
       <SyncPill />

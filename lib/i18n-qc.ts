@@ -1,6 +1,23 @@
 /** Arabic strings for the Fuel Sampling Log (AA-Q02), Routine QC (JIG A18) and Calibration (JIG A17) modules.
  *  Terminology follows the bilingual AA-Q02 form where it provides a term. All wording is to be reviewed by APSCO personnel before production use. */
 export const AR_QC: Record<string, string> = {
+  "Qty": "الكمية",
+  "Search vehicles, locations, pages and reports": "ابحث في المركبات والمواقع والصفحات والتقارير",
+  "Pages": "الصفحات",
+  "Fleet": "الأسطول",
+  "Locations": "المواقع",
+  "Reports": "التقارير",
+  "No results": "لا نتائج",
+  "Try a vehicle number such as REF-014, a location, or a report name.": "جرّب رقم مركبة مثل REF-014 أو موقعاً أو اسم تقرير.",
+  "to move": "للتنقل",
+  "to open": "للفتح",
+  "Clear": "مسح",
+  "Page": "صفحة",
+  "Report": "تقرير",
+  "Map of Jeddah": "خريطة جدة",
+  "Open in Google Maps": "فتح في خرائط جوجل",
+  "assets": "معدة",
+  "Jeddah, King Abdulaziz International Airport area. The demo locations are illustrative; exact APSCO site positions are to be confirmed.": "منطقة مطار الملك عبدالعزيز الدولي بجدة. المواقع التجريبية توضيحية، وتُؤكَّد المواقع الدقيقة لأبسكو لاحقاً.",
   "Quality Management": "إدارة الجودة",
   "Fuel Quality & Equipment Assurance": "جودة الوقود وضمان سلامة المعدات",
   "Daily Fuel Sampling": "أخذ عينات الوقود اليومي",

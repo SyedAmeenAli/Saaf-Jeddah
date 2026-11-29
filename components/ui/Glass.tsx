@@ -94,7 +94,7 @@ const SK = {
 export function StatusBadge({ kind, children, className }: { kind: StatusKind; children: React.ReactNode; className?: string }) {
   const { c, I } = SK[kind];
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold", c, className)}>
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold", c, className)}>
       <I size={12} strokeWidth={2.5} aria-hidden="true" />
       {children}
     </span>
@@ -279,9 +279,9 @@ export function Card({ title, action, children, className, pad = true }: { title
 export function SearchField({ value, onChange, placeholder, label = "Search" }: { value: string; onChange: (v: string) => void; placeholder?: string; label?: string }) {
   const t = useT();
   return (
-    <label className="flex h-10 min-w-48 flex-1 items-center gap-2 rounded-xl bg-white/5 px-3.5">
+    <label className="flex h-10 min-w-48 flex-1 items-center gap-2 rounded-xl border border-hair bg-white px-3.5 focus-within:border-teal focus-within:ring-2 focus-within:ring-[rgba(75,27,135,0.12)]">
       <Search size={16} strokeWidth={1.5} className="text-muted" />
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder ? t(placeholder) : undefined} aria-label={t(label)} className="w-full bg-transparent text-sm placeholder:text-faint focus:outline-none" style={{ boxShadow: "none" }} />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder ? t(placeholder) : undefined} aria-label={t(label)} className="bare-input w-full bg-transparent text-sm placeholder:text-faint focus:outline-none" style={{ boxShadow: "none" }} />
     </label>
   );
 }

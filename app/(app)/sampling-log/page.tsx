@@ -20,9 +20,14 @@ const parse = (s: string) => { const [y, m, d] = s.split("-").map(Number); retur
 
 function Cell({ e, g }: { e: LogEntry; g: GroupId }) {
   const r = e.groups[g]; if (!r) return <span className="text-faint">–</span>;
-  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><span className="tnum text-xs text-muted">{r.qty ?? "–"}L</span><ResultMark r={r.vac} compact /><ResultMark r={r.cwd} compact /></span>;
+  return (
+    <span className="block leading-tight">
+      <span className="block text-sm font-medium tnum">{r.qty ?? "–"} L</span>
+      <span className="mt-0.5 flex items-center gap-2.5 text-[11px] text-muted"><span className="inline-flex items-center gap-0.5">VAC <ResultMark r={r.vac} compact /></span><span className="inline-flex items-center gap-0.5">CWD <ResultMark r={r.cwd} compact /></span></span>
+    </span>
+  );
 }
-const COLS = "lg:grid lg:grid-cols-[1fr_.8fr_.45fr_repeat(4,1fr)_1.1fr_.8fr_.9fr_.9fr_.2fr] lg:items-center lg:gap-2";
+const COLS = "lg:grid lg:grid-cols-[.85fr_.8fr_repeat(4,1.05fr)_1fr_1.1fr_.2fr] lg:items-center lg:gap-3";
 
 export default function SamplingLogPage() {
   const ready = useQcBoot(); const t = useT(); const can = useCan();
@@ -95,18 +100,22 @@ export default function SamplingLogPage() {
 
       {shown.length === 0 ? <div className="glass p-8"><Empty title="No entries match" sub="Change the date range or filters, or record a new entry." /></div> : (
         <>
-          <div className={cn("hidden px-4 pb-2 text-[11px] font-medium uppercase tracking-wide text-muted", COLS)}>
-            <span>{t("Date")}</span><span>{t("Equip No")}</span><span>{t("Code")}</span>{GROUP_ORDER.map((g) => <span key={g} title={GROUPS[g].label}>{t(GROUPS[g].label.replace(" sump", ""))}</span>)}<span>{t("Operator")}</span><span>{t("Result")}</span><span>{t("Review status")}</span><span>{t("Equipment status")}</span><span />
+          <div className={cn("hidden px-5 pb-2 text-xs font-semibold text-muted", COLS)}>
+            <span>{t("Date")}</span><span>{t("Equip No")}</span>
+            {GROUP_ORDER.map((g) => <span key={g} className="leading-tight">{lang === "ar" ? GROUPS[g].labelAr : GROUPS[g].label}<span className="block text-[10px] font-normal text-faint">{t("Qty")} · VAC · CWD</span></span>)}
+            <span>{t("Operator")}</span><span>{t("Status")}</span><span />
           </div>
           <div className="space-y-2">
             {shown.map((e) => (
               <ExpandCard key={e.id} id={e.id} title={`${e.vehicleId} · ${occLabel(e.occasion, e.phase)}`}
                 card={
                   <>
-                    <div className={cn("hidden px-4 py-3 text-sm", COLS)}>
-                      <span className="tnum text-xs">{fmtDT(e.ts)}</span><span className="font-mono font-semibold">{e.vehicleId}</span><span className="font-bold text-teal">{occLabel(e.occasion, e.phase)}</span>
+                    <div className={cn("hidden border-s-[3px] px-4 py-3 text-sm [border-start-start-radius:inherit] [border-end-start-radius:inherit]", entryResult(e) === "fail" ? "border-s-fail" : "border-s-transparent", COLS)}>
+                      <span className="leading-tight"><span className="block tnum font-medium">{fmtDT(e.ts).slice(0, 10)}</span><span className="block text-xs text-muted tnum">{fmtDT(e.ts).slice(11)}</span></span>
+                      <span className="flex items-center gap-2"><b className="font-mono text-[13px]">{e.vehicleId}</b><span className="rounded-md bg-[var(--surface-tertiary)] px-1.5 py-0.5 text-[11px] font-bold text-teal">{occLabel(e.occasion, e.phase)}</span></span>
                       {GROUP_ORDER.map((g) => <Cell key={g} e={e} g={g} />)}
-                      <span className="truncate text-muted">{empName(employees, e.employeeId, lang)}</span><span><ResultBadge2 e={e} /></span><span><ReviewBadge s={e.review.status} /></span><span><EquipBadge2 e={e} all={logs} /></span>
+                      <span className="truncate text-muted">{empName(employees, e.employeeId, lang)}</span>
+                      <span className="flex flex-col items-start gap-1"><ResultBadge2 e={e} /><ReviewBadge s={e.review.status} />{entryResult(e) === "fail" && <EquipBadge2 e={e} all={logs} />}</span>
                       <ChevronRight size={16} className="text-teal rtl:rotate-180" />
                     </div>
                     <div className="space-y-2 p-3.5 lg:hidden">

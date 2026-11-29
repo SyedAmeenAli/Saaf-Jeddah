@@ -356,3 +356,5 @@ html { scroll-padding-top: 6rem; scroll-padding-bottom: 9rem; }
 :root[data-theme="light"] .on-photo .text-white, :root[data-theme="light"] .on-photo h1, :root[data-theme="light"] .on-photo h2 { color: #fff; }
 :root[data-theme="light"] .on-photo .glass h1, :root[data-theme="light"] .on-photo .glass h2, :root[data-theme="light"] .on-photo .glass .text-white { color: var(--fg); }
 /* v3 */
+
+:root[data-theme="light"] input.bare-input, :root[data-theme="light"] input.bare-input:focus { border: 0 !important; box-shadow: none !important; background-color: transparent !important; outline: none; }
